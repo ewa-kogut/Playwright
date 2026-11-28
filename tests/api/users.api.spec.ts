@@ -37,6 +37,7 @@ test('registering the same e-mail twice returns 409', async () => {
   const duplicate = await usersApi.register(user);
 
   expect(duplicate.status()).toBe(409);
+  // Exact error text from the live API; update it if the site rewords the message.
   expect(await duplicate.json()).toEqual({ email: ['A customer with this email address already exists.'] });
 });
 
