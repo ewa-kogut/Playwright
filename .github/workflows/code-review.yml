@@ -1,0 +1,72 @@
+# Claude reviews every pull request into main and leaves inline comments on the changed lines.
+# The review follows the rules and the "Code review checklist" in CLAUDE.md.
+# It is advice, not a gate: the only required check for merging is the `test` job.
+name: Code review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# A new push to the pull request cancels the review of the older commit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Pull requests from forks get no secrets, so the review could not log in to Claude.
+    # Drafts are reviewed once they are marked ready.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # A token from "claude setup-token": the review uses the Claude Pro/Max subscription,
+          # so there is no separate API bill.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request. The PR branch is checked out in the working directory.
+            Follow the project rules and the "Code review checklist" in CLAUDE.md.
+
+            Look for:
+            - leaked secrets: real credentials, e-mails or tokens in code, comments, README or
+              .env.example; a spec that uses Credentials without `test.use({ trace: 'off' })`;
+              secrets echoed in workflow steps;
+            - bugs: missing `await`, assertions that can never fail, `test.only`, tests that
+              depend on each other or on run order;
+            - flaky test code: `waitForTimeout()` or fixed sleeps, reading texts once from a list
+              that reloads instead of `expect(...).toPass()`, locators matching several elements;
+            - broken CLAUDE.md conventions: `data-test` locators first, locators created once in
+              the Page Object constructor, no assertions in Page Objects, timeouts only from
+              utils/Timeouts.ts;
+            - README.md not updated (test count and table) for added or removed tests.
+
+            How to report:
+            - Every issue that must be fixed goes in an inline comment on the changed line, with
+              mcp__github_inline_comment__create_inline_comment and `confirmed: true`. Post only
+              real problems, one per comment, and say how to fix it.
+            - Start each inline comment with a severity: **Must fix** or **Should fix**.
+              A leaked secret is always **Must fix**.
+            - Do not comment on things that are fine, and do not repeat an issue that an earlier
+              comment on this pull request already raised (check with `gh pr view --comments`).
+            - Finish with one short top-level summary with `gh pr comment`. If nothing needs
+              fixing, the summary says so and you post no inline comments.
+            - Never quote the value of a secret in a comment; name the file, line and variable only.
+            - Write the comments in English.
+          claude_args: |
+            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
