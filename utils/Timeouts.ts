@@ -6,4 +6,8 @@ export class Timeouts {
 
   // Waiting for the product list to load, or reload after search or sort.
   static readonly PRODUCT_LIST = 10_000;
+
+  // Emptying the password field after submitting the login form. Kept short on purpose:
+  // after a successful login the form is already gone and there is nothing to wait for.
+  static readonly FIELD_CLEAR = 1_000;
 }

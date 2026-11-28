@@ -1,4 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
+import { Timeouts } from '../utils/Timeouts';
 
 export class LoginPage {
   readonly page: Page;
@@ -31,7 +32,10 @@ export class LoginPage {
     // If the login fails, the form stays on screen with the password still in the field,
     // and the page snapshot Playwright attaches to a failed test would store it in plain
     // text in the report. The request has already been sent, so the field can be emptied.
-    // If the login succeeded, the form is gone and there is nothing to clear.
-    await this.passwordInput.fill('', { timeout: 1_000 }).catch(() => {});
+    //
+    // The only error ignored here is the field not being there any more: after a successful
+    // login the app navigates away, so the field is gone (timeout) or disappears mid-action.
+    // In both cases there is nothing left to clear and nothing that could leak.
+    await this.passwordInput.fill('', { timeout: Timeouts.FIELD_CLEAR }).catch(() => {});
   }
 }
