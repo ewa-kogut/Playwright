@@ -30,7 +30,7 @@ runs in Chromium only, so that wrong credentials cannot produce a burst of faile
 | Other | `tests/categories/other.spec.ts` | navigation from menu, product list, sub-category filter, product details |
 | Special Tools | `tests/categories/special-tools.spec.ts` | navigation from menu, empty category message |
 | Rentals | `tests/categories/rentals.spec.ts` | navigation from menu, rental list, rental details |
-| Login | `tests/login.spec.ts` | successful login (Chromium only), wrong password error (non-existent account) |
+| Login | `tests/login.spec.ts` | successful login (Chromium only; skipped if Cloudflare shows a bot check), wrong password error (non-existent account) |
 
 ## Project structure
 
