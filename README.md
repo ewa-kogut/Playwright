@@ -51,7 +51,8 @@ runs in Chromium only, so that wrong credentials cannot produce a burst of faile
 │   └── login.spec.ts
 ├── utils/
 │   ├── Timeouts.ts                    # all wait times in one place
-│   └── Credentials.ts                 # reads login data from environment variables
+│   ├── Credentials.ts                 # reads login data from environment variables
+│   └── BotCheck.ts                    # recognises Cloudflare's bot check page
 ├── .env.example                       # template for local credentials
 ├── CLAUDE.md                          # project rules for Claude and the code review checklist
 └── playwright.config.ts
@@ -97,6 +98,11 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
 - **The demo database is reset from time to time**, which deletes registered accounts. If
   `user can log in with valid credentials` suddenly fails with "Invalid email or password",
   register the account again with the same e-mail and password. Nothing else needs to change.
+- **The site is behind Cloudflare.** On CI (GitHub's data-centre IPs) Cloudflare sometimes shows a
+  "Performing security verification" page instead of the real one. The real-account login test
+  recognises that page (`utils/BotCheck.ts`) and is reported as **skipped** with the reason, rather
+  than failing the build. Tests never try to get around the bot check. Self-hosting the shop in CI
+  would remove this limitation (see Roadmap).
 - **The site can be slow under load**, so the number of parallel workers is kept low
   (1 on CI, 3 locally). More workers caused `page.goto` timeouts, mostly in WebKit.
 
@@ -137,6 +143,8 @@ skills in `.claude/skills/` that encode the project's conventions:
 
 ## Roadmap
 
+- [ ] Run the shop locally in CI with Docker (it is open source), so tests don't depend on
+      Cloudflare, database resets or the load on the public site
 - [ ] API tests for the shop's REST API, including hybrid API + UI scenarios
 - [ ] Register the test account automatically before the tests, so a database reset needs no manual step
 - [ ] Full checkout flow (product → cart → checkout)

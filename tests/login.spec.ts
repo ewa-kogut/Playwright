@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
+import { BotCheck } from '../utils/BotCheck';
 import { Credentials } from '../utils/Credentials';
 import { Timeouts } from '../utils/Timeouts';
 
@@ -32,7 +33,16 @@ test('user can log in with valid credentials', async ({ page, browserName }) => 
   await loginPage.login(Credentials.EMAIL, Credentials.PASSWORD);
 
   await expect(page).toHaveURL(/\/account/, { timeout: Timeouts.NAVIGATION });
-  await expect(loginPage.pageTitle).toHaveText('My account', { timeout: Timeouts.NAVIGATION });
+
+  // Wait for whichever comes first: the account page or Cloudflare's bot check.
+  // The bot check is the site protecting itself, not a bug, so the test is skipped
+  // and the reason shows up in the report instead of a red build.
+  const accountTitle = loginPage.pageTitle.filter({ hasText: 'My account' });
+  const botCheck = BotCheck.heading(page);
+  await expect(accountTitle.or(botCheck)).toBeVisible({ timeout: Timeouts.NAVIGATION });
+  test.skip(await botCheck.isVisible(), BotCheck.REASON);
+
+  await expect(loginPage.pageTitle).toHaveText('My account');
   await expect(loginPage.userMenu).toBeVisible();
 });
 

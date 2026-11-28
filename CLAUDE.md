@@ -47,6 +47,9 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
 - Don't weaken an assertion to make a test pass. If the live site legitimately changed, loosen only
   that part and explain it in a comment (e.g. `toContainText` for a heading with an "ECO" badge).
 - Hard-coded counts or texts from the demo site get a comment when the test depends on them.
+- The site is behind Cloudflare and CI runners sometimes get its bot check page. Recognise it with
+  `utils/BotCheck.ts` and `test.skip(..., BotCheck.REASON)`; never try to get around it
+  (no stealth plugins, faked user agents or similar).
 - New Page Objects and tests are code-reviewed against the `new-page-object` skill.
 
 ## Security — must never be broken
