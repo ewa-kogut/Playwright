@@ -15,7 +15,7 @@ API tests against the shop's REST API.
 | Language | TypeScript (strict mode) |
 | Design pattern | Page Object Model for the UI, API objects for the REST API |
 | API testing | Playwright `request` fixture, no browser |
-| CI | GitHub Actions — runs all tests in 3 browsers, uploads an HTML report with a screenshot of every failure |
+| CI | GitHub Actions — runs UI tests in 3 browsers and API tests, uploads an HTML report with a screenshot of every failure |
 | Code review | Claude reviews every pull request and leaves inline comments |
 | Secrets | `.env` locally, GitHub Actions secrets on CI |
 
@@ -51,7 +51,7 @@ API user tests create their own throwaway users on `example.com` and never use t
 ```
 ├── .claude/skills/                    # Claude Code skills (see "AI-assisted workflow")
 ├── .github/workflows/
-│   ├── playwright.yml                 # CI: all tests in 3 browsers, required for merging
+│   ├── playwright.yml                 # CI: UI tests in 3 browsers + API tests, required for merging
 │   └── code-review.yml                # AI code review on every pull request
 ├── api/                               # API objects (the API counterpart of pages/)
 │   ├── ApiUrl.ts
@@ -64,6 +64,8 @@ API user tests create their own throwaway users on `example.com` and never use t
 │   ├── RentalsPage.ts
 │   ├── LoginPage.ts
 │   └── ProductPage.ts
+├── scripts/
+│   └── check-readme.mjs               # fails CI if this README no longer matches the code
 ├── tests/                             # test specs
 │   ├── api/                           # API tests, separate Playwright project
 │   ├── categories/
@@ -87,7 +89,7 @@ Requirements: Node.js 20.12+ (uses the built-in `process.loadEnvFile()`, no `dot
 npm ci
 npx playwright install --with-deps
 
-# login tests need credentials of an account registered on practicesoftwaretesting.com
+# the login test needs an e-mail and password (the account is created automatically, see below)
 cp .env.example .env    # then fill in TEST_USER_EMAIL and TEST_USER_PASSWORD
 
 npm test                               # all tests, all browsers
@@ -96,6 +98,7 @@ npm run test:api                       # API tests only
 npx playwright test tests/categories   # one folder
 npm run report                         # open the HTML report
 npm run typecheck                      # TypeScript type-check
+npm run check:readme                   # check that this README still matches the code
 ```
 
 Without a `.env` file the login tests are **skipped**, not failed, so the rest of the suite still runs.
@@ -121,9 +124,9 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
 - **The target is a live, shared demo site.** Product lists, counts and texts can change without
   notice. Tests that depend on exact data have a comment saying so.
 - **The demo database is reset from time to time**, which deletes registered accounts. The login
-  test re-creates the account automatically (`UsersApi.ensureExists()` in `api/UsersApi.ts`). If it still fails with
-  "Invalid email or password", the account exists with a different password than the one in
-  `.env` / GitHub secrets.
+  test re-creates the account automatically (`UsersApi.ensureExists()` in `api/UsersApi.ts`).
+  If it still fails with "Invalid email or password", the account exists with a different password
+  than the one in `.env` / GitHub secrets.
 - **The site is behind Cloudflare.** On CI (GitHub's data-centre IPs) Cloudflare sometimes shows a
   "Performing security verification" page instead of the real one. The real-account login test
   recognises that page (`utils/BotCheck.ts`) and is reported as **skipped** with the reason, rather
@@ -139,6 +142,10 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
   The one exception is rental names, which have no `data-test`; there a CSS class is used, with a comment.
 - **Page Objects hold locators and actions, tests hold assertions.** Pages that share a layout share
   a class — `CategoryPage` takes the category slug as a parameter instead of four copy-pasted classes.
+- **API objects mirror Page Objects.** `api/` has one class per resource (products, categories,
+  users). They send requests and return the raw response, so tests assert on status codes and bodies.
+  API tests run in their own Playwright project, once and without a browser, and create throwaway
+  users instead of using the real test account.
 - **No fixed sleeps.** Every wait is an auto-retrying `expect(...)`. Lists that reload after sorting
   or filtering are checked with `expect(...).toPass()`, because reading texts once does not wait for the reload.
   All timeouts live in `utils/Timeouts.ts`.
@@ -153,7 +160,10 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
   account, the real-account login runs in one browser with no retries, and tests run with a low
   number of workers (1 on CI, 3 locally) because the target is a shared public demo site.
 - **Protected `main` branch.** Changes go through pull requests, and merging is blocked until the
-  full test suite passes in all three browsers.
+  full test suite passes (UI tests in all three browsers and the API tests).
+- **The README is checked on CI.** `scripts/check-readme.mjs` compares the test counts, the test
+  tables, the project structure, the npm scripts and the skill list with the code. A mismatch fails
+  the required `test` job, so the documentation cannot silently go out of date.
 - **AI code review on every pull request.** `.github/workflows/code-review.yml` runs Claude, which
   reviews the diff against the rules in `CLAUDE.md` and leaves inline comments with a severity.
 
