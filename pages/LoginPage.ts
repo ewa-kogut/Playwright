@@ -28,5 +28,10 @@ export class LoginPage {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
     await this.submitButton.click();
+    // If the login fails, the form stays on screen with the password still in the field,
+    // and the page snapshot Playwright attaches to a failed test would store it in plain
+    // text in the report. The request has already been sent, so the field can be emptied.
+    // If the login succeeded, the form is gone and there is nothing to clear.
+    await this.passwordInput.fill('', { timeout: 1_000 }).catch(() => {});
   }
 }

@@ -38,22 +38,35 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+
+    /* Attach a screenshot of the page at the moment a test failed to the HTML report.
+       Password fields are drawn as dots, so a screenshot never shows the password itself. */
+    screenshot: 'only-on-failure',
   },
 
-  /* Configure projects for major browsers */
+  /* UI tests run in three browsers. API tests (tests/api) need no browser,
+     so they run once, in their own project. */
   projects: [
     {
+      name: 'api',
+      testDir: './tests/api',
+    },
+
+    {
       name: 'chromium',
+      testIgnore: 'api/**',
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testIgnore: 'api/**',
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
+      testIgnore: 'api/**',
       use: { ...devices['Desktop Safari'] },
     },
 

@@ -60,6 +60,11 @@ grep -l "Credentials" tests -r | xargs grep -L "trace: 'off'"
 
 Any file printed is a finding.
 
+The page snapshot attached to a failed test (`error-context.md`, also embedded in the HTML report)
+stores form field values. Check that every Page Object method that types a secret clears the field
+afterwards (like `LoginPage.login()`), and that `.github/workflows/playwright.yml` still has the
+"Keep credentials out of the public report" step before `upload-artifact`.
+
 ## Report
 
 - **OK** — list what was checked, one line each.

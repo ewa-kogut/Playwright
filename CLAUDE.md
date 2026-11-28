@@ -22,6 +22,10 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
 - `pages/` — Page Objects. `CategoryPage` is shared by all four product categories (slug parameter).
 - `tests/` — specs; `tests/categories/` for category and rentals pages.
 - `utils/Timeouts.ts` — every wait time. `utils/Credentials.ts` — login data from env variables.
+- `api/` — API objects (one class per resource: products, categories, users), the API counterpart
+  of `pages/`. `tests/api/` — API tests, run once in the `api` project without a browser.
+- `UsersApi.ensureExists()` registers the test account if a database reset deleted it. It registers
+  first (409 = already exists) and never logs in, so it adds no failed logins.
 - `.claude/skills/` — project skills: `pre-commit`, `check-secrets`, `run-and-heal`, `new-page-object`.
 
 ## Conventions
@@ -35,6 +39,12 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
 **Page Objects vs tests**
 - Page Objects contain locators and actions only. Assertions belong in tests.
 - Pages with the same layout share one class with a parameter, not copy-pasted classes.
+
+**API objects vs API tests**
+- API objects in `api/` send requests and return the raw `APIResponse`; tests check status and body.
+- URLs come from `api/ApiUrl.ts`. API tests never use `Credentials` — they create throwaway users
+  with `newTestUser()` from `utils/TestData.ts`.
+- Avoid exact counts from the live demo data; check consistency instead (e.g. `last_page` vs `total`).
 
 **Waiting**
 - Only auto-retrying `expect(...)`. Never `waitForTimeout()` or fixed sleeps.
@@ -60,6 +70,9 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
   and `playwright-report/` are git-ignored and must stay that way.
 - A Playwright trace stores typed values in plain text and CI uploads traces as an artifact.
   **Every spec that uses `Credentials` must have `test.use({ trace: 'off' })`.**
+- The page snapshot attached to a failed test (`error-context`) stores form field values too.
+  Any action that types a secret must clear the field afterwards (see `LoginPage.login()`), and
+  the CI step "Keep credentials out of the public report" must stay before the artifact upload.
 - Workflow secrets are referenced only as `${{ secrets.NAME }}`, never echoed in a `run:` step.
 - The real account (`Credentials`) is used only for logins that are expected to succeed, in one
   browser, with `retries: 0`. Negative login tests (wrong password, locked account, validation)

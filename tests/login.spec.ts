@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
+import { UsersApi } from '../api/UsersApi';
 import { BotCheck } from '../utils/BotCheck';
 import { Credentials } from '../utils/Credentials';
 import { Timeouts } from '../utils/Timeouts';
@@ -24,11 +25,15 @@ test.beforeEach(async ({ page }) => {
   await loginPage.goto();
 });
 
-test('user can log in with valid credentials', async ({ page, browserName }) => {
+test('user can log in with valid credentials', async ({ page, request, browserName }) => {
   // The only test that uses the real account. It runs in one browser, so a run with
   // wrong credentials makes 1 failed login instead of 3. The login form itself is
   // still covered in all browsers by the wrong-password test below.
   test.skip(browserName !== 'chromium', 'real account is used in Chromium only');
+
+  // Re-create the account if a database reset on the demo site deleted it.
+  const account = await new UsersApi(request).ensureExists(Credentials.EMAIL, Credentials.PASSWORD);
+  test.info().annotations.push({ type: 'test account', description: account });
 
   await loginPage.login(Credentials.EMAIL, Credentials.PASSWORD);
 
