@@ -2,9 +2,10 @@
 
 [![Playwright Tests](https://github.com/ewa-kogut/practice-software-testing-playwright/actions/workflows/playwright.yml/badge.svg)](https://github.com/ewa-kogut/practice-software-testing-playwright/actions/workflows/playwright.yml)
 
-End-to-end UI tests for [practicesoftwaretesting.com](https://practicesoftwaretesting.com) — a demo
-online tool shop built for testers. Written in **Playwright + TypeScript** using the **Page Object Model**,
-run on every pull request in **Chromium, Firefox and WebKit**.
+End-to-end UI and API tests for [practicesoftwaretesting.com](https://practicesoftwaretesting.com) — a demo
+online tool shop built for testers. Written in **Playwright + TypeScript** using the **Page Object Model**
+(and matching API objects), run on every pull request — UI tests in **Chromium, Firefox and WebKit**,
+API tests against the shop's REST API.
 
 ## Tech stack
 
@@ -12,15 +13,18 @@ run on every pull request in **Chromium, Firefox and WebKit**.
 |---|---|
 | Test framework | [Playwright Test](https://playwright.dev) |
 | Language | TypeScript (strict mode) |
-| Design pattern | Page Object Model |
-| CI | GitHub Actions — runs all tests in 3 browsers, uploads an HTML report |
+| Design pattern | Page Object Model for the UI, API objects for the REST API |
+| API testing | Playwright `request` fixture, no browser |
+| CI | GitHub Actions — runs all tests in 3 browsers, uploads an HTML report with a screenshot of every failure |
 | Code review | Claude reviews every pull request and leaves inline comments |
 | Secrets | `.env` locally, GitHub Actions secrets on CI |
 
 ## What is tested
 
-26 test cases × 3 browsers = **78 test runs** (76 run, 2 skipped: the login with the real account
-runs in Chromium only, so that wrong credentials cannot produce a burst of failed logins).
+26 UI test cases × 3 browsers + 11 API tests = **89 test runs** (87 run, 2 skipped: the login with
+the real account runs in Chromium only, so that wrong credentials cannot produce a burst of failed logins).
+
+**UI tests**
 
 | Area | File | Scenarios |
 |---|---|---|
@@ -32,6 +36,16 @@ runs in Chromium only, so that wrong credentials cannot produce a burst of faile
 | Rentals | `tests/categories/rentals.spec.ts` | navigation from menu, rental list, rental details |
 | Login | `tests/login.spec.ts` | successful login (Chromium only; skipped if Cloudflare shows a bot check), wrong password error (non-existent account) |
 
+**API tests** — run once, without a browser (`npm run test:api`)
+
+| Area | File | Scenarios |
+|---|---|---|
+| Products | `tests/api/products.api.spec.ts` | pagination, response fields, product details, 404 for unknown id, search, sorting by price |
+| Categories | `tests/api/categories.api.spec.ts` | category tree contains the menu categories |
+| Users | `tests/api/users.api.spec.ts` | register → log in → read own profile, duplicate e-mail (409), unknown account (401), profile without token (401) |
+
+API user tests create their own throwaway users on `example.com` and never use the real test account.
+
 ## Project structure
 
 ```
@@ -39,6 +53,11 @@ runs in Chromium only, so that wrong credentials cannot produce a burst of faile
 ├── .github/workflows/
 │   ├── playwright.yml                 # CI: all tests in 3 browsers, required for merging
 │   └── code-review.yml                # AI code review on every pull request
+├── api/                               # API objects (the API counterpart of pages/)
+│   ├── ApiUrl.ts
+│   ├── ProductsApi.ts
+│   ├── CategoriesApi.ts
+│   └── UsersApi.ts                    # also re-creates the test account if a reset deleted it
 ├── pages/                             # Page Objects
 │   ├── HomePage.ts
 │   ├── CategoryPage.ts                # one class for all four product categories
@@ -46,12 +65,14 @@ runs in Chromium only, so that wrong credentials cannot produce a burst of faile
 │   ├── LoginPage.ts
 │   └── ProductPage.ts
 ├── tests/                             # test specs
+│   ├── api/                           # API tests, separate Playwright project
 │   ├── categories/
 │   ├── home.spec.ts
 │   └── login.spec.ts
 ├── utils/
 │   ├── Timeouts.ts                    # all wait times in one place
 │   ├── Credentials.ts                 # reads login data from environment variables
+│   ├── TestData.ts                    # throwaway users for API tests
 │   └── BotCheck.ts                    # recognises Cloudflare's bot check page
 ├── .env.example                       # template for local credentials
 ├── CLAUDE.md                          # project rules for Claude and the code review checklist
@@ -70,7 +91,8 @@ npx playwright install --with-deps
 cp .env.example .env    # then fill in TEST_USER_EMAIL and TEST_USER_PASSWORD
 
 npm test                               # all tests, all browsers
-npm run test:chromium                  # Chromium only
+npm run test:chromium                  # UI tests in Chromium only
+npm run test:api                       # API tests only
 npx playwright test tests/categories   # one folder
 npm run report                         # open the HTML report
 npm run typecheck                      # TypeScript type-check
@@ -80,8 +102,11 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
 
 ### Test account
 
-- Register your own account on [practicesoftwaretesting.com](https://practicesoftwaretesting.com/auth/register)
-  and use only that one. Don't reuse the password of your real e-mail account.
+- Put an e-mail and password of your choice in `.env`. There is no need to register by hand: before
+  logging in, the test registers the account through the shop's API and, if it already exists
+  (HTTP 409), simply logs in. Don't reuse the password of your real e-mail account.
+- The password must follow the shop's rules: at least 8 characters with an uppercase letter,
+  a lowercase letter, a number and a symbol.
 - Only **one** test (`user can log in with valid credentials`) uses it, in Chromium only and with no
   retries. Every negative login test uses a non-existent address, so the suite never sends failed
   logins for your account.
@@ -95,9 +120,10 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
 
 - **The target is a live, shared demo site.** Product lists, counts and texts can change without
   notice. Tests that depend on exact data have a comment saying so.
-- **The demo database is reset from time to time**, which deletes registered accounts. If
-  `user can log in with valid credentials` suddenly fails with "Invalid email or password",
-  register the account again with the same e-mail and password. Nothing else needs to change.
+- **The demo database is reset from time to time**, which deletes registered accounts. The login
+  test re-creates the account automatically (`UsersApi.ensureExists()` in `api/UsersApi.ts`). If it still fails with
+  "Invalid email or password", the account exists with a different password than the one in
+  `.env` / GitHub secrets.
 - **The site is behind Cloudflare.** On CI (GitHub's data-centre IPs) Cloudflare sometimes shows a
   "Performing security verification" page instead of the real one. The real-account login test
   recognises that page (`utils/BotCheck.ts`) and is reported as **skipped** with the reason, rather
@@ -120,7 +146,9 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
   GitHub Actions secrets on CI.
 - **Secrets never reach CI artifacts either.** A Playwright trace stores every typed value in plain
   text, and CI uploads traces with the HTML report. Login tests therefore run with
-  `test.use({ trace: 'off' })`.
+  `test.use({ trace: 'off' })`. The page snapshot of a failed test stores form values as well, so
+  `LoginPage.login()` empties the password field right after submitting, and a CI step checks the
+  report for the password and does not upload it if it is found.
 - **Tests never put the real account at risk.** The wrong-password test uses a non-existent
   account, the real-account login runs in one browser with no retries, and tests run with a low
   number of workers (1 on CI, 3 locally) because the target is a shared public demo site.
@@ -145,8 +173,9 @@ skills in `.claude/skills/` that encode the project's conventions:
 
 - [ ] Run the shop locally in CI with Docker (it is open source), so tests don't depend on
       Cloudflare, database resets or the load on the public site
-- [ ] API tests for the shop's REST API, including hybrid API + UI scenarios
-- [ ] Register the test account automatically before the tests, so a database reset needs no manual step
+- [x] API tests for products, categories and users, with API objects kept separate from UI code
+- [ ] Hybrid API + UI scenarios (prepare data through the API, check it in the UI)
+- [x] Register the test account automatically before the tests, so a database reset needs no manual step
 - [ ] Full checkout flow (product → cart → checkout)
 - [ ] Custom fixtures instead of `beforeEach`
 - [ ] Log in once with `storageState` and reuse the session

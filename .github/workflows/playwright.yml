@@ -23,6 +23,18 @@ jobs:
         # Login credentials come from GitHub secrets (Settings -> Secrets and variables -> Actions).
         TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
         TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+    - name: Keep credentials out of the public report
+      if: ${{ !cancelled() }}
+      env:
+        TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+      # The report is a public artifact. Page snapshots of failed tests can contain form
+      # values, and the report stores them compressed, so check the uncompressed copies in
+      # test-results/ as well. If the password shows up anywhere, the report is not uploaded.
+      run: |
+        if [ -n "$TEST_USER_PASSWORD" ] && grep -rqF -- "$TEST_USER_PASSWORD" test-results playwright-report 2>/dev/null; then
+          echo "::warning::The test report contained the test account password, so it was not uploaded."
+          rm -rf playwright-report
+        fi
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
