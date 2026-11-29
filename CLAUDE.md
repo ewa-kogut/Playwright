@@ -44,6 +44,8 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
 
 **API objects vs API tests**
 - API objects in `api/` send requests and return the raw `APIResponse`; tests check status and body.
+- Assert the status code before reading the body, also for requests that only prepare data.
+  Otherwise a server error shows up as a confusing `TypeError` instead of "expected 200, got 500".
 - URLs come from `api/ApiUrl.ts`. API tests never use `Credentials` — they create throwaway users
   with `newTestUser()` from `utils/TestData.ts`.
 - Avoid exact counts from the live demo data; check consistency instead (e.g. `last_page` vs `total`).

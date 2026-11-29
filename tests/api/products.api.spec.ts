@@ -25,6 +25,9 @@ test('product list is paginated with 9 products per page', async () => {
 test('every product in the list has the fields the shop shows', async () => {
   const response = await productsApi.list();
 
+  // Check the status first: on an error the body has no `data`, and the test would fail with a
+  // confusing "data is not iterable" instead of showing the real problem (e.g. a 500 from the API).
+  expect(response.status()).toBe(200);
   const { data } = await response.json();
   for (const product of data) {
     expect(product).toEqual(expect.objectContaining({
@@ -38,7 +41,9 @@ test('every product in the list has the fields the shop shows', async () => {
 });
 
 test('product details match the product from the list', async () => {
-  const first = (await (await productsApi.list()).json()).data[0];
+  const list = await productsApi.list();
+  expect(list.status()).toBe(200);
+  const first = (await list.json()).data[0];
 
   const response = await productsApi.get(first.id);
 
