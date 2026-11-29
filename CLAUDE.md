@@ -1,15 +1,17 @@
 # CLAUDE.md
 
-Playwright + TypeScript E2E tests for the live demo shop https://practicesoftwaretesting.com,
-built with the Page Object Model. The repository is **public** — treat everything committed and
-every CI artifact as readable by anyone.
+Playwright + TypeScript UI and API tests for the live demo shop https://practicesoftwaretesting.com,
+built with the Page Object Model and matching API objects. The repository is **public** — treat
+everything committed and every CI artifact as readable by anyone.
 
 ## Commands
 
 ```bash
 npm run typecheck                                   # tsc --noEmit
-npm test                                            # all tests, Chromium + Firefox + WebKit
-npm run test:chromium                               # one browser, for fast iteration
+npm test                                            # UI tests in Chromium + Firefox + WebKit, and API tests
+npm run test:chromium                               # UI tests in one browser, for fast iteration
+npm run test:api                                    # API tests only (no browser)
+npm run check:readme                                # README vs code; also runs on CI and blocks merging
 npx playwright test tests/login.spec.ts -g "wrong"  # one file / one test
 npm run report                                      # open the HTML report
 ```
@@ -94,5 +96,5 @@ Keep comments specific: file and line, what is wrong, and a suggested fix. Skip 
 
 ## CI and branches
 
-- `main` is protected: changes go through pull requests, and the `test` job (full suite, all three
-  browsers) must pass before merging. Work on feature branches.
+- `main` is protected: changes go through pull requests, and the `test` job (full suite: UI tests
+  in all three browsers plus API tests) must pass before merging. Work on feature branches.

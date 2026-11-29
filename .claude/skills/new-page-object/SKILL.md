@@ -29,6 +29,14 @@ values and the texts you need, run it with `--project=chromium`, then DELETE it.
 - Avoid exact counts or texts that the demo site may change, unless the test is about them —
   then add a comment saying so.
 
+## API objects and API tests
+
+For a new API resource, the same split applies: an API object in `api/<Name>Api.ts` (constructor
+takes `APIRequestContext`, URLs from `api/ApiUrl.ts`, methods return the raw `APIResponse`) and
+tests in `tests/api/<name>.api.spec.ts`, which run in the `api` project. API tests never use
+`Credentials`; they create users with `newTestUser()` from `utils/TestData.ts`. Check the endpoint
+in the API docs first: https://api.practicesoftwaretesting.com/api/documentation
+
 ## 4. Check
 
 `npx tsc --noEmit -p .`, then run the new file in all three browsers. Report what / where / why.

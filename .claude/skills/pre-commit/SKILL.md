@@ -14,12 +14,15 @@ Do not run `git add`, `git commit` or `git push` — the user does that herself.
    If anything fails, follow the `run-and-heal` skill before continuing.
 4. **Secrets** — follow the `check-secrets` skill.
 5. **Leftovers** — no `test.only`, no `zz-explore` files, no `console.log` debug output, no
-   `waitForTimeout()` in `tests/` or `pages/`.
-6. **README is up to date** — compare `README.md` with the code, not with memory:
-   - test count: `npx playwright test --list --project=chromium` gives the number of test cases;
-     "N test cases × 3 browsers = M test runs" must match, and the table must list every spec file
-     with its scenarios;
-   - "Project structure" lists every file in `pages/`, `utils/`, `.github/workflows/` and the
+   `waitForTimeout()` in `tests/`, `pages/` or `api/`.
+6. **README is up to date** — first run `npm run check:readme` (the same check CI runs; it covers
+   the counts, tables, structure, scripts and skills below) and fix everything it reports. Then
+   check by reading what the script cannot: that the scenario descriptions in the tables still
+   match the tests, and the points below. Compare with the code, not with memory:
+   - test count: `npx playwright test --list --project=chromium` gives the UI test cases,
+     `--project=api` the API tests, and `--list` alone the total runs; "N UI test cases × 3 browsers
+     + K API tests = M test runs" must match, and both tables must list every spec file with its scenarios;
+   - "Project structure" lists every file in `api/`, `pages/`, `utils/`, `.github/workflows/` and the
      top-level config files (`CLAUDE.md`, `.env.example`, `playwright.config.ts`);
    - "Running the tests" matches the `scripts` in `package.json`;
    - "AI-assisted workflow" lists every skill in `.claude/skills/`;

@@ -45,8 +45,9 @@ Search the files from step 1 (case-insensitive) and look at every hit:
 - `Bearer [A-Za-z0-9._-]{20,}`, `ghp_`, `github_pat_`, `sk-`, `AKIA[0-9A-Z]{16}`, `-----BEGIN .*PRIVATE KEY-----`
 - Real e-mail addresses hard-coded in tests (test data should come from `utils/Credentials.ts`).
 
-Known safe hits, not findings: the deliberately wrong password `'wrong-password-123'` in
-`tests/login.spec.ts`, and `${{ secrets.* }}` references in `.github/workflows/`.
+Known safe hits, not findings: the deliberately wrong password `'wrong-password-123'` and
+`nobody@example.com` in the login tests, throwaway `@example.com` users generated in
+`utils/TestData.ts`, and `${{ secrets.* }}` references in `.github/workflows/`.
 
 ## 5. Artifacts cannot leak credentials
 

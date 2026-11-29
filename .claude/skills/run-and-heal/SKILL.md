@@ -34,6 +34,7 @@ If everything passes, report the totals (passed / skipped / failed per browser) 
 
 Rules:
 - Fix the Page Object in `pages/` when a locator changed, not every test separately.
+  For API tests, fix the API object in `api/` when an endpoint or parameter changed.
 - Prefer `getByTestId()` (`data-test`), then `getByRole()`. CSS classes only when there is no `data-test`.
 - Timeouts only from `utils/Timeouts.ts`. Never add `waitForTimeout()`.
 - For lists that reload, use `expect(...).toPass()` instead of reading texts once.
