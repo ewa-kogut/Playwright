@@ -21,7 +21,7 @@ API tests against the shop's REST API.
 
 ## What is tested
 
-26 UI test cases × 3 browsers + 11 API tests = **89 test runs** (87 run, 2 skipped: the login with
+33 UI test cases × 3 browsers + 13 API tests = **112 test runs** (110 run, 2 skipped: the login with
 the real account runs in Chromium only, so that wrong credentials cannot produce a burst of failed logins).
 
 **UI tests**
@@ -34,6 +34,8 @@ the real account runs in Chromium only, so that wrong credentials cannot produce
 | Other | `tests/categories/other.spec.ts` | navigation from menu, product list, sub-category filter, product details |
 | Special Tools | `tests/categories/special-tools.spec.ts` | navigation from menu, empty category message |
 | Rentals | `tests/categories/rentals.spec.ts` | navigation from menu, rental list, rental details |
+| Cart | `tests/cart.spec.ts` | add to cart (toast and cart icon), quantity / price / total in the cart, changing the quantity, removing a product |
+| Checkout | `tests/checkout.spec.ts` | full guest order paid on delivery (cart → guest → address → payment → invoice), payment locked until the address is complete, postcode lookup |
 | Login | `tests/login.spec.ts` | successful login (Chromium only; skipped if Cloudflare shows a bot check), wrong password error (non-existent account) |
 
 **API tests** — run once, without a browser (`npm run test:api`)
@@ -42,7 +44,7 @@ the real account runs in Chromium only, so that wrong credentials cannot produce
 |---|---|---|
 | Products | `tests/api/products.api.spec.ts` | pagination, response fields, product details, 404 for unknown id, search, sorting by price |
 | Categories | `tests/api/categories.api.spec.ts` | category tree contains the menu categories |
-| Users | `tests/api/users.api.spec.ts` | register → log in → read own profile, duplicate e-mail (409), unknown account (401), profile without token (401) |
+| Users | `tests/api/users.api.spec.ts` | registration (no password in the response), login returns a token, reading own profile, duplicate e-mail (409), unknown account (401), profile without token (401) |
 
 API user tests create their own throwaway users on `example.com` and never use the real test account.
 
@@ -63,18 +65,23 @@ API user tests create their own throwaway users on `example.com` and never use t
 │   ├── CategoryPage.ts                # one class for all four product categories
 │   ├── RentalsPage.ts
 │   ├── LoginPage.ts
-│   └── ProductPage.ts
+│   ├── ProductPage.ts
+│   ├── CartPage.ts                    # checkout step 1 and the cart icon
+│   └── CheckoutPage.ts                # checkout steps 2–4: guest, address, payment
 ├── scripts/
 │   └── check-readme.mjs               # fails CI if this README no longer matches the code
 ├── tests/                             # test specs
 │   ├── api/                           # API tests, separate Playwright project
 │   ├── categories/
 │   ├── home.spec.ts
+│   ├── cart.spec.ts
+│   ├── checkout.spec.ts
 │   └── login.spec.ts
 ├── utils/
 │   ├── Timeouts.ts                    # all wait times in one place
 │   ├── Credentials.ts                 # reads login data from environment variables
-│   ├── TestData.ts                    # throwaway users for API tests
+│   ├── TestData.ts                    # fixed test data (TestData class) + unique users and guests
+│   ├── Price.ts                       # formats amounts like the shop, e.g. "$28.30"
 │   └── BotCheck.ts                    # recognises Cloudflare's bot check page
 ├── .env.example                       # template for local credentials
 ├── CLAUDE.md                          # project rules for Claude and the code review checklist
@@ -149,6 +156,12 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
 - **No fixed sleeps.** Every wait is an auto-retrying `expect(...)`. Lists that reload after sorting
   or filtering are checked with `expect(...).toPass()`, because reading texts once does not wait for the reload.
   All timeouts live in `utils/Timeouts.ts`.
+- **Test data in one place.** Product names, search terms, expected messages and the billing address
+  are constants in the `TestData` class (`utils/TestData.ts`), so a change on the demo site is one
+  edit. Users and guests get a unique `example.com` address on every run.
+- **Checkout as a guest.** The order flow uses the shop's guest checkout, so it needs no account and
+  never touches the real one. Prices are read from the product page and the cart's arithmetic is
+  checked, instead of hard-coding prices that the demo data may change.
 - **Secrets never reach the repository.** Credentials come from `.env` (git-ignored) locally and from
   GitHub Actions secrets on CI.
 - **Secrets never reach CI artifacts either.** A Playwright trace stores every typed value in plain
@@ -186,7 +199,9 @@ skills in `.claude/skills/` that encode the project's conventions:
 - [x] API tests for products, categories and users, with API objects kept separate from UI code
 - [ ] Hybrid API + UI scenarios (prepare data through the API, check it in the UI)
 - [x] Register the test account automatically before the tests, so a database reset needs no manual step
-- [ ] Full checkout flow (product → cart → checkout)
+- [x] Full checkout flow (product → cart → checkout), as a guest
+- [ ] Checkout with other payment methods and as a logged-in user
+- [ ] Generated test data with `@faker-js/faker`
 - [ ] Custom fixtures instead of `beforeEach`
 - [ ] Log in once with `storageState` and reuse the session
 - [ ] Test tags (`@smoke`, `@search`, …) with matching npm scripts (e.g. `npm run test:smoke`)

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { RentalsPage } from '../../pages/RentalsPage';
+import { TestData } from '../../utils/TestData';
 import { Timeouts } from '../../utils/Timeouts';
 
 let rentals: RentalsPage;
@@ -18,14 +19,14 @@ test('Rentals can be opened from the Categories menu', async ({ page }) => {
 test('Rentals lists the machines for hire', async () => {
   await rentals.goto();
 
-  await expect(rentals.rentalNames).toHaveText(['Excavator', 'Bulldozer', 'Crane'], { timeout: Timeouts.PRODUCT_LIST });
+  await expect(rentals.rentalNames).toHaveText([...TestData.RENTALS], { timeout: Timeouts.PRODUCT_LIST });
 });
 
 test('clicking a rental opens its details page', async ({ page }) => {
   await rentals.goto();
 
-  await rentals.clickRentalByName('Excavator');
+  await rentals.clickRentalByName(TestData.RENTALS[0]);
 
   await expect(page).toHaveURL(/\/product\//, { timeout: Timeouts.NAVIGATION });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Excavator', { timeout: Timeouts.NAVIGATION });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TestData.RENTALS[0], { timeout: Timeouts.NAVIGATION });
 });
