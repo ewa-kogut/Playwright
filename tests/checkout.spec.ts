@@ -1,23 +1,23 @@
 import { test, expect } from '@playwright/test';
-import { HomePage } from '../pages/HomePage';
 import { ProductPage } from '../pages/ProductPage';
 import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
-import { TestData, newGuest } from '../utils/TestData';
+import { TestData, findProductInStock, newGuest } from '../utils/TestData';
 import { Timeouts } from '../utils/Timeouts';
 
 let checkoutPage: CheckoutPage;
 
-// Every test puts one product in the cart and continues as a guest with a new example.com
-// address, so checkout needs no account and never touches the real test account.
-test.beforeEach(async ({ page }) => {
-  const homePage = new HomePage(page);
+// Every test puts one product in stock in the cart and continues as a guest with a new
+// example.com address, so checkout needs no account and never touches the real test account.
+test.beforeEach(async ({ page, request }) => {
   const productPage = new ProductPage(page);
   const cartPage = new CartPage(page);
   checkoutPage = new CheckoutPage(page);
 
-  await homePage.goto();
-  await homePage.clickProductByName(TestData.Products.COMBINATION_PLIERS);
+  const product = await findProductInStock(request);
+
+  await productPage.goto(product.id);
+  await expect(productPage.addToCartButton).toBeEnabled({ timeout: Timeouts.NAVIGATION });
   await productPage.addToCart();
   await expect(cartPage.cartQuantity).toHaveText('1', { timeout: Timeouts.NAVIGATION });
   await cartPage.open();

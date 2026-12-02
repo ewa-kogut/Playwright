@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 
-// Product details page, e.g. /product/<id>. Opened by clicking a product on the home page,
-// because product ids change after every database reset of the demo site.
+// Product details page, e.g. /product/<id>. Product ids change after every database reset
+// of the demo site, so an id always comes from the API at run time, never from the code.
 export class ProductPage {
   readonly page: Page;
   readonly productName: Locator;
@@ -21,6 +21,10 @@ export class ProductPage {
     this.addToCartButton = page.getByTestId('add-to-cart');
     // The toast has no data-test and no role, so it is found by its id.
     this.addedToCartToast = page.locator('#toast-container');
+  }
+
+  async goto(productId: string) {
+    await this.page.goto(`/product/${productId}`);
   }
 
   async getUnitPrice(): Promise<number> {

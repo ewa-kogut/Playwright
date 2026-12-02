@@ -80,7 +80,8 @@ API user tests create their own throwaway users on `example.com` and never use t
 ├── utils/
 │   ├── Timeouts.ts                    # all wait times in one place
 │   ├── Credentials.ts                 # reads login data from environment variables
-│   ├── TestData.ts                    # fixed test data (TestData class) + unique users and guests
+│   ├── TestData.ts                    # fixed test data (TestData class), unique users and guests,
+│   │                                  # and a product in stock picked through the API
 │   ├── Price.ts                       # formats amounts like the shop, e.g. "$28.30"
 │   └── BotCheck.ts                    # recognises Cloudflare's bot check page
 ├── .env.example                       # template for local credentials
@@ -139,6 +140,9 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
   recognises that page (`utils/BotCheck.ts`) and is reported as **skipped** with the reason, rather
   than failing the build. Tests never try to get around the bot check. Self-hosting the shop in CI
   would remove this limitation (see Roadmap).
+- **Checkout tests place real orders on the demo site** — one guest order per browser per run,
+  paid "on delivery" with an `example.com` address. Stock changes as people buy, which is why the
+  cart and checkout tests pick a product in stock through the API.
 - **The site can be slow under load**, so the number of parallel workers is kept low
   (1 on CI, 3 locally). More workers caused `page.goto` timeouts, mostly in WebKit.
 
@@ -162,6 +166,10 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
 - **Checkout as a guest.** The order flow uses the shop's guest checkout, so it needs no account and
   never touches the real one. Prices are read from the product page and the cart's arithmetic is
   checked, instead of hard-coding prices that the demo data may change.
+- **Products in stock are picked through the API.** Stock on the shared demo site changes (other
+  people buy things), so cart and checkout tests ask the API for a product that is in stock
+  (`findProductInStock()`) and open it in the browser, instead of a hard-coded product that may
+  be sold out.
 - **Secrets never reach the repository.** Credentials come from `.env` (git-ignored) locally and from
   GitHub Actions secrets on CI.
 - **Secrets never reach CI artifacts either.** A Playwright trace stores every typed value in plain
@@ -197,7 +205,8 @@ skills in `.claude/skills/` that encode the project's conventions:
 - [ ] Run the shop locally in CI with Docker (it is open source), so tests don't depend on
       Cloudflare, database resets or the load on the public site
 - [x] API tests for products, categories and users, with API objects kept separate from UI code
-- [ ] Hybrid API + UI scenarios (prepare data through the API, check it in the UI)
+- [ ] Hybrid API + UI scenarios (prepare data through the API, check it in the UI) — started:
+      cart and checkout tests pick a product in stock through the API
 - [x] Register the test account automatically before the tests, so a database reset needs no manual step
 - [x] Full checkout flow (product → cart → checkout), as a guest
 - [ ] Checkout with other payment methods and as a logged-in user

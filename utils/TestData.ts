@@ -1,3 +1,5 @@
+import { expect, type APIRequestContext } from '@playwright/test';
+import { ProductsApi, type Product } from '../api/ProductsApi';
 import { type NewUser } from '../api/UsersApi';
 
 // Fixed test data in one place, so a change on the demo site means one edit here instead of
@@ -90,4 +92,17 @@ export function newGuest(): Guest {
     first_name: 'Guest',
     last_name: 'Tester',
   };
+}
+
+// A product that can be put in the cart right now. Stock on the shared demo site changes
+// (other people buy things, and so do the checkout tests), so cart and checkout tests ask
+// the API for a product in stock instead of hard-coding one that may be sold out.
+export async function findProductInStock(request: APIRequestContext): Promise<Product> {
+  const response = await new ProductsApi(request).list();
+  expect(response.status(), 'product list used to pick test data').toBe(200);
+
+  const products: Product[] = (await response.json()).data;
+  const product = products.find((p) => p.in_stock && !p.is_rental);
+  expect(product, 'a product in stock on the first page of the shop').toBeDefined();
+  return product!;
 }

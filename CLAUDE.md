@@ -59,6 +59,8 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
 - Every timeout comes from `utils/Timeouts.ts`, no magic numbers.
 - Product names, search terms and expected texts come from `TestData`, not string literals in specs.
 - Checkout tests continue as a guest (`newGuest()`), never with the real account.
+- Tests that put a product in the cart pick one in stock with `findProductInStock()`, never a
+  hard-coded product: stock on the shared demo site changes.
 
 **Tests**
 - `let xPage` + `test.beforeEach` for shared setup. Request `{ page }` only in tests that use it.
