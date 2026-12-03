@@ -1,6 +1,9 @@
 import { type APIRequestContext, type APIResponse } from '@playwright/test';
 import { API_URL } from './ApiUrl';
 
+// The product fields the tests use. The API returns more.
+export type Product = { id: string; name: string; price: number; in_stock: boolean; is_rental: boolean };
+
 export type ProductSort = 'name,asc' | 'name,desc' | 'price,asc' | 'price,desc';
 
 // API objects work like Page Objects: they know the endpoints and send requests,

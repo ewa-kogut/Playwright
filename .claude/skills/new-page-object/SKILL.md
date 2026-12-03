@@ -24,6 +24,8 @@ values and the texts you need, run it with `--project=chromium`, then DELETE it.
 - `let xPage: XPage;` + `test.beforeEach` that creates it (and opens the page if every test needs it).
 - Only request `{ page }` in a test that uses `page` directly.
 - Every timeout from `utils/Timeouts.ts`; no `waitForTimeout()`.
+- Product names, search terms, expected messages and other fixed data from `TestData` in
+  `utils/TestData.ts` — add new values there instead of typing them in the spec.
 - Credentials only from `utils/Credentials.ts`, and such a file must have `test.use({ trace: 'off' })`.
 - Layout: arrange / act / assert separated by blank lines; comment only the non-obvious *why*.
 - Avoid exact counts or texts that the demo site may change, unless the test is about them —

@@ -3,6 +3,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { UsersApi } from '../api/UsersApi';
 import { BotCheck } from '../utils/BotCheck';
 import { Credentials } from '../utils/Credentials';
+import { TestData } from '../utils/TestData';
 import { Timeouts } from '../utils/Timeouts';
 
 let loginPage: LoginPage;
@@ -54,8 +55,8 @@ test('user can log in with valid credentials', async ({ page, request, browserNa
 test('login with a wrong password shows an error', async ({ page }) => {
   // An account that does not exist, never the real one: repeated failed logins
   // on the real account can lock it.
-  await loginPage.login('nobody@example.com', 'wrong-password-123');
+  await loginPage.login(TestData.NonExistentAccount.EMAIL, TestData.NonExistentAccount.PASSWORD);
 
-  await expect(loginPage.errorMessage).toHaveText('Invalid email or password', { timeout: Timeouts.NAVIGATION });
+  await expect(loginPage.errorMessage).toHaveText(TestData.Messages.INVALID_LOGIN, { timeout: Timeouts.NAVIGATION });
   await expect(page).toHaveURL(/\/auth\/login/);
 });

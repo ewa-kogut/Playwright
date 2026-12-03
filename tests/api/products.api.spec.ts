@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { ProductsApi } from '../../api/ProductsApi';
+import { TestData } from '../../utils/TestData';
 
 let productsApi: ProductsApi;
 
@@ -13,9 +14,9 @@ test('product list is paginated with 9 products per page', async () => {
   expect(response.status()).toBe(200);
   const body = await response.json();
   expect(body.current_page).toBe(1);
-  // The shop's default page size is 9 (the same 9 products the home page shows).
-  // Update this if the demo site changes it.
-  expect(body.per_page).toBe(9);
+  // The shop's default page size (the same 9 products the home page shows).
+  // Update TestData.PAGE_SIZE if the demo site changes it.
+  expect(body.per_page).toBe(TestData.PAGE_SIZE);
   expect(body.data).toHaveLength(body.per_page);
   // The exact total depends on the live demo data, so only check that it is consistent.
   expect(body.total).toBeGreaterThan(body.per_page);
@@ -59,17 +60,17 @@ test('unknown product id returns 404', async () => {
 
   expect(response.status()).toBe(404);
   // Exact error text from the live API; update it if the site rewords the message.
-  expect(await response.json()).toEqual({ message: 'Requested item not found' });
+  expect(await response.json()).toEqual({ message: TestData.Messages.ITEM_NOT_FOUND });
 });
 
 test('search returns only matching products', async () => {
-  const response = await productsApi.search('pliers');
+  const response = await productsApi.search(TestData.Search.EXISTING);
 
   expect(response.status()).toBe(200);
   const { data } = await response.json();
   expect(data.length).toBeGreaterThan(0);
   for (const product of data) {
-    expect(product.name).toMatch(/pliers/i);
+    expect(product.name).toMatch(new RegExp(TestData.Search.EXISTING, 'i'));
   }
 });
 

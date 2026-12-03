@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { CategoryPage } from '../../pages/CategoryPage';
+import { TestData } from '../../utils/TestData';
 import { Timeouts } from '../../utils/Timeouts';
 
 let powerTools: CategoryPage;
@@ -25,13 +26,13 @@ test('filtering Power Tools by Drill shows only drills', async () => {
   await powerTools.goto();
   await expect(powerTools.productNames).toHaveCount(8, { timeout: Timeouts.PRODUCT_LIST });
 
-  await powerTools.filterBy('Drill');
+  await powerTools.filterBy(TestData.SubCategories.DRILL);
 
   await expect(async () => {
     const names = await powerTools.productNames.allInnerTexts();
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {
-      expect(name).toContain('Drill');
+      expect(name).toContain(TestData.SubCategories.DRILL);
     }
   }).toPass({ timeout: Timeouts.PRODUCT_LIST });
 });
@@ -39,8 +40,8 @@ test('filtering Power Tools by Drill shows only drills', async () => {
 test('clicking a power tool opens its details page', async ({ page }) => {
   await powerTools.goto();
 
-  await powerTools.clickProductByName('Circular Saw');
+  await powerTools.clickProductByName(TestData.Products.CIRCULAR_SAW);
 
   await expect(page).toHaveURL(/\/product\//, { timeout: Timeouts.NAVIGATION });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Circular Saw', { timeout: Timeouts.NAVIGATION });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TestData.Products.CIRCULAR_SAW, { timeout: Timeouts.NAVIGATION });
 });

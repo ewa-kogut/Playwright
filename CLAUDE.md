@@ -24,6 +24,9 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
 - `pages/` — Page Objects. `CategoryPage` is shared by all four product categories (slug parameter).
 - `tests/` — specs; `tests/categories/` for category and rentals pages.
 - `utils/Timeouts.ts` — every wait time. `utils/Credentials.ts` — login data from env variables.
+- `utils/TestData.ts` — the `TestData` class with fixed test data (product names, search terms,
+  expected messages, billing address), plus `newTestUser()` / `newGuest()` for unique users.
+  `utils/Price.ts` — formats amounts the way the shop shows them.
 - `api/` — API objects (one class per resource: products, categories, users), the API counterpart
   of `pages/`. `tests/api/` — API tests, run once in the `api` project without a browser.
 - `UsersApi.ensureExists()` registers the test account if a database reset deleted it. It registers
@@ -54,6 +57,10 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
 - Only auto-retrying `expect(...)`. Never `waitForTimeout()` or fixed sleeps.
 - Lists that reload (search, sort, filter): `expect(async () => { ... }).toPass()`.
 - Every timeout comes from `utils/Timeouts.ts`, no magic numbers.
+- Product names, search terms and expected texts come from `TestData`, not string literals in specs.
+- Checkout tests continue as a guest (`newGuest()`), never with the real account.
+- Tests that put a product in the cart pick one in stock with `findProductInStock()`, never a
+  hard-coded product: stock on the shared demo site changes.
 
 **Tests**
 - `let xPage` + `test.beforeEach` for shared setup. Request `{ page }` only in tests that use it.
@@ -91,7 +98,8 @@ When reviewing a pull request, check in this order:
    other or on run order, `test.only` left in.
 3. **Flakiness** — fixed sleeps, reading texts once from a list that reloads, locators that match
    more than one element, exact-text checks on content that can change.
-4. **Conventions** — the rules above, especially duplicated locators and timeouts outside `Timeouts.ts`.
+4. **Conventions** — the rules above, especially duplicated locators, timeouts outside `Timeouts.ts`
+   and test data typed into specs instead of `TestData`.
 5. **Docs** — if tests were added or removed, the test count and table in `README.md` must match.
 
 Keep comments specific: file and line, what is wrong, and a suggested fix. Skip pure style nitpicks.

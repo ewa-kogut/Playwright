@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { CategoryPage } from '../../pages/CategoryPage';
+import { TestData } from '../../utils/TestData';
 import { Timeouts } from '../../utils/Timeouts';
 
 let specialTools: CategoryPage;
@@ -20,6 +21,6 @@ test('Special Tools can be opened from the Categories menu', async ({ page }) =>
 test('Special Tools shows a no products message', async () => {
   await specialTools.goto();
 
-  await expect(specialTools.emptyMessage).toHaveText('There are no products found.', { timeout: Timeouts.PRODUCT_LIST });
+  await expect(specialTools.emptyMessage).toHaveText(TestData.Messages.NO_PRODUCTS, { timeout: Timeouts.PRODUCT_LIST });
   await expect(specialTools.productNames).toHaveCount(0);
 });
