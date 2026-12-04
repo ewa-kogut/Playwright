@@ -9,14 +9,14 @@ test.beforeEach(async ({ page }) => {
   handTools = new CategoryPage(page, 'hand-tools');
 });
 
-test('Hand Tools can be opened from the Categories menu', async ({ page }) => {
+test('the Hand Tools category can be opened from the Categories menu', async ({ page }) => {
   await handTools.openFromMenu();
 
   await expect(page).toHaveURL(/\/category\/hand-tools/, { timeout: Timeouts.NAVIGATION });
   await expect(handTools.pageTitle).toHaveText('Category: Hand Tools', { timeout: Timeouts.NAVIGATION });
 });
 
-test('Hand Tools shows a full first page of products', async () => {
+test('the Hand Tools category shows a full first page of products', async () => {
   await handTools.goto();
 
   // The category has more products than fit on one page, so page 1 is full.

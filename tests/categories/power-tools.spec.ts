@@ -9,14 +9,14 @@ test.beforeEach(async ({ page }) => {
   powerTools = new CategoryPage(page, 'power-tools');
 });
 
-test('Power Tools can be opened from the Categories menu', async ({ page }) => {
+test('the Power Tools category can be opened from the Categories menu', async ({ page }) => {
   await powerTools.openFromMenu();
 
   await expect(page).toHaveURL(/\/category\/power-tools/, { timeout: Timeouts.NAVIGATION });
   await expect(powerTools.pageTitle).toHaveText('Category: Power Tools', { timeout: Timeouts.NAVIGATION });
 });
 
-test('Power Tools shows its products', async () => {
+test('the Power Tools category shows its products', async () => {
   await powerTools.goto();
 
   await expect(powerTools.productNames).toHaveCount(8, { timeout: Timeouts.PRODUCT_LIST });

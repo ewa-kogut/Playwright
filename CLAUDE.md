@@ -27,7 +27,7 @@ without them they are skipped. On CI they come from GitHub Actions secrets.
 - `utils/TestData.ts` — the `TestData` class with fixed test data (product names, search terms,
   expected messages, billing address), plus `newTestUser()` / `newGuest()` for unique users.
   `utils/Price.ts` — formats amounts the way the shop shows them.
-- `api/` — API objects (one class per resource: products, categories, users), the API counterpart
+- `api/` — API objects (one class per resource: products, categories, carts, users), the API counterpart
   of `pages/`. `tests/api/` — API tests, run once in the `api` project without a browser.
 - `UsersApi.ensureExists()` registers the test account if a database reset deleted it. It registers
   first (409 = already exists) and never logs in, so it adds no failed logins.

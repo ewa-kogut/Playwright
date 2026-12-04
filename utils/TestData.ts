@@ -42,7 +42,12 @@ export class TestData {
     ORDER_CONFIRMED: 'Thanks for your order!',
     ITEM_NOT_FOUND: 'Requested item not found',
     DUPLICATE_EMAIL: 'A customer with this email address already exists.',
+    INVALID_PRODUCT_ID: 'The selected product id is invalid.',
+    MIN_QUANTITY: 'The quantity field must be at least 1.',
   } as const;
+
+  // An id that belongs to no product, category or cart.
+  static readonly UNKNOWN_ID = 'does-not-exist';
 
   // For negative login tests. The account does not exist, so failed logins with it
   // can never lock a real account.

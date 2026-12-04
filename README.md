@@ -21,7 +21,7 @@ API tests against the shop's REST API.
 
 ## What is tested
 
-33 UI test cases × 3 browsers + 13 API tests = **112 test runs** (110 run, 2 skipped: the login with
+33 UI test cases × 3 browsers + 34 API tests = **133 test runs** (131 run, 2 skipped: the login with
 the real account runs in Chromium only, so that wrong credentials cannot produce a burst of failed logins).
 
 **UI tests**
@@ -42,11 +42,13 @@ the real account runs in Chromium only, so that wrong credentials cannot produce
 
 | Area | File | Scenarios |
 |---|---|---|
-| Products | `tests/api/products.api.spec.ts` | pagination, response fields, product details, 404 for unknown id, search, sorting by price |
+| Products | `tests/api/products.api.spec.ts` | pagination (pages don't overlap, page after the last is empty), response fields, product details, 404 for unknown id, search (match / no match), sorting by price (asc / desc), filters by rental / category / brand / price range, unknown category (empty list), related products |
+| Carts | `tests/api/carts.api.spec.ts` | new cart is empty, adding a product, adding the same product again sums the quantity, changing the quantity, removing a product, deleting the cart; unknown product (422), quantity 0 when adding or changing (422), unknown cart (404) |
 | Categories | `tests/api/categories.api.spec.ts` | category tree contains the menu categories |
 | Users | `tests/api/users.api.spec.ts` | registration (no password in the response), login returns a token, reading own profile, duplicate e-mail (409), unknown account (401), profile without token (401) |
 
 API user tests create their own throwaway users on `example.com` and never use the real test account.
+Cart tests create their own anonymous carts, delete them afterwards and pick a product in stock through the API.
 
 ## Project structure
 
@@ -57,7 +59,8 @@ API user tests create their own throwaway users on `example.com` and never use t
 │   └── code-review.yml                # AI code review on every pull request
 ├── api/                               # API objects (the API counterpart of pages/)
 │   ├── ApiUrl.ts
-│   ├── ProductsApi.ts
+│   ├── ProductsApi.ts                 # list with sort, pagination and filters
+│   ├── CartsApi.ts                    # anonymous carts, as in the guest checkout
 │   ├── CategoriesApi.ts
 │   └── UsersApi.ts                    # also re-creates the test account if a reset deleted it
 ├── pages/                             # Page Objects
@@ -154,7 +157,7 @@ Without a `.env` file the login tests are **skipped**, not failed, so the rest o
 - **Page Objects hold locators and actions, tests hold assertions.** Pages that share a layout share
   a class — `CategoryPage` takes the category slug as a parameter instead of four copy-pasted classes.
 - **API objects mirror Page Objects.** `api/` has one class per resource (products, categories,
-  users). They send requests and return the raw response, so tests assert on status codes and bodies.
+  carts, users). They send requests and return the raw response, so tests assert on status codes and bodies.
   API tests run in their own Playwright project, once and without a browser, and create throwaway
   users instead of using the real test account.
 - **No fixed sleeps.** Every wait is an auto-retrying `expect(...)`. Lists that reload after sorting
@@ -204,7 +207,7 @@ skills in `.claude/skills/` that encode the project's conventions:
 
 - [ ] Run the shop locally in CI with Docker (it is open source), so tests don't depend on
       Cloudflare, database resets or the load on the public site
-- [x] API tests for products, categories and users, with API objects kept separate from UI code
+- [x] API tests for products, categories, carts and users, with API objects kept separate from UI code
 - [ ] Hybrid API + UI scenarios (prepare data through the API, check it in the UI) — started:
       cart and checkout tests pick a product in stock through the API
 - [x] Register the test account automatically before the tests, so a database reset needs no manual step
