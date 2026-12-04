@@ -9,14 +9,14 @@ test.beforeEach(async ({ page }) => {
   rentals = new RentalsPage(page);
 });
 
-test('Rentals can be opened from the Categories menu', async ({ page }) => {
+test('the Rentals page can be opened from the Categories menu', async ({ page }) => {
   await rentals.openFromMenu();
 
   await expect(page).toHaveURL(/\/rentals/, { timeout: Timeouts.NAVIGATION });
   await expect(rentals.pageTitle).toHaveText('Rentals', { timeout: Timeouts.NAVIGATION });
 });
 
-test('Rentals lists the machines for hire', async () => {
+test('the Rentals page lists the machines for hire', async () => {
   await rentals.goto();
 
   await expect(rentals.rentalNames).toHaveText([...TestData.RENTALS], { timeout: Timeouts.PRODUCT_LIST });

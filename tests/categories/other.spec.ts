@@ -9,14 +9,14 @@ test.beforeEach(async ({ page }) => {
   other = new CategoryPage(page, 'other');
 });
 
-test('Other can be opened from the Categories menu', async ({ page }) => {
+test('the Other category can be opened from the Categories menu', async ({ page }) => {
   await other.openFromMenu();
 
   await expect(page).toHaveURL(/\/category\/other/, { timeout: Timeouts.NAVIGATION });
   await expect(other.pageTitle).toHaveText('Category: Other', { timeout: Timeouts.NAVIGATION });
 });
 
-test('Other shows a full first page of products', async () => {
+test('the Other category shows a full first page of products', async () => {
   await other.goto();
 
   await expect(other.productNames).toHaveCount(TestData.PAGE_SIZE, { timeout: Timeouts.PRODUCT_LIST });

@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   specialTools = new CategoryPage(page, 'special-tools');
 });
 
-test('Special Tools can be opened from the Categories menu', async ({ page }) => {
+test('the Special Tools category can be opened from the Categories menu', async ({ page }) => {
   await specialTools.openFromMenu();
 
   await expect(page).toHaveURL(/\/category\/special-tools/, { timeout: Timeouts.NAVIGATION });
@@ -18,7 +18,7 @@ test('Special Tools can be opened from the Categories menu', async ({ page }) =>
 
 // This category has no products on the demo site.
 // If products are added there one day, this test will fail and needs updating.
-test('Special Tools shows a no products message', async () => {
+test('the Special Tools category shows a no products message', async () => {
   await specialTools.goto();
 
   await expect(specialTools.emptyMessage).toHaveText(TestData.Messages.NO_PRODUCTS, { timeout: Timeouts.PRODUCT_LIST });
